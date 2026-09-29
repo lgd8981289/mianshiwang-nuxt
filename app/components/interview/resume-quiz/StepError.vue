@@ -20,11 +20,12 @@
 			</div>
 
 			<div class="space-y-2">
-				<h2 class="text-xl font-bold text-neutral-900">服务器压力过大</h2>
+				<h2 class="text-xl font-bold text-neutral-900">押题生成失败</h2>
 				<p class="text-neutral-600">
-					AI 正在处理大量请求，暂时无法响应。<br />
-					<span class="text-green-600 font-medium">本次押题消费已自动返还</span
-					>，请稍后再试。
+					{{ message || 'AI 暂时无法完成本次押题，请稍后再试。' }}<br />
+					<span class="text-green-600 font-medium"
+						>如已扣除次数，系统会自动返还</span
+					>
 				</p>
 			</div>
 
@@ -48,6 +49,13 @@ import { useInterviewStore } from '@/stores/interview'
 import { navigateTo } from '#imports'
 
 const interviewStore = useInterviewStore()
+
+defineProps({
+	message: {
+		type: String,
+		default: ''
+	}
+})
 
 const handleRetry = () => {
 	// 清空选择的所有内容

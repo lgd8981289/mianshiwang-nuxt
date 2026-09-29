@@ -33,7 +33,10 @@
 		/>
 
 		<!-- 错误步骤 - 仅简历押题 -->
-		<StepError v-if="currentStep === 'error'" />
+		<StepError
+			v-if="currentStep === 'error'"
+			:message="resumeQuizErrorMessage"
+		/>
 	</div>
 </template>
 
@@ -184,6 +187,13 @@ watch(uniqueProgressSteps, async () => {
 let resultId = ''
 const predictionResults = ref([])
 const predictionSummary = ref('')
+const resumeQuizErrorMessage = ref('')
+
+const getErrorMessage = (error, fallback = '生成失败，请稍后重试') => {
+	if (typeof error === 'string' && error.trim()) return error
+	if (error?.message) return error.message
+	return fallback
+}
 
 // 用户余额
 const resumeBalance = computed(
@@ -251,6 +261,7 @@ const startResumeQuiz = async (requestId) => {
 	progressSteps.value = []
 	predictionResults.value = []
 	predictionSummary.value = ''
+	resumeQuizErrorMessage.value = ''
 
 	const params = {
 		resumeId: interviewStore.resumeId,
@@ -300,21 +311,25 @@ const startResumeQuiz = async (requestId) => {
 				}
 				// 报错处理
 				else if (data.type === 'error') {
+					const errorMessage = getErrorMessage(data.error)
+					resumeQuizErrorMessage.value = errorMessage
 					console.error('SSE Error:', data.error)
 					updateQuery({ step: 'error' })
 					toast.add({
 						title: '押题失败',
-						description: data.error.message || '网络错误，请稍后重试',
+						description: errorMessage,
 						color: 'error'
 					})
 				}
 			},
 			onError: (error) => {
+				const errorMessage = getErrorMessage(error, '网络错误，请稍后重试')
+				resumeQuizErrorMessage.value = errorMessage
 				console.error('SSE Error:', error)
 				updateQuery({ step: 'error' })
 				toast.add({
 					title: '押题失败',
-					description: error.message || '网络错误，请稍后重试',
+					description: errorMessage,
 					color: 'error'
 				})
 			}
