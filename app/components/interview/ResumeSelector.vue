@@ -21,9 +21,14 @@
 				</span>
 			</div>
 
+			<div v-if="isLoading" class="py-8 text-center text-sm text-gray-500" role="status">正在加载简历…</div>
+			<div v-else-if="loadError" class="rounded-lg border border-red-200 p-6 text-center" role="alert">
+				<p class="text-sm text-red-600">简历加载失败，请重试</p>
+				<UButton class="mt-3" variant="soft" @click="loadResumes">重新加载</UButton>
+			</div>
 			<!-- 简历列表 -->
 			<div
-				v-if="userStore.resumes.length > 0"
+				v-else-if="userStore.resumes.length > 0"
 				class="space-y-2 max-h-[300px] overflow-y-auto pr-1"
 			>
 				<div
@@ -88,6 +93,13 @@
 			>
 				<UIcon name="i-heroicons-document-text" class="w-10 h-10 mb-2" />
 				<p class="text-sm">暂无简历</p>
+				<p class="mt-2 px-3 text-center text-xs leading-relaxed text-gray-500">在简历汪已有简历？请使用相同的微信重新登录。</p>
+				<UButton
+					:to="{ path: '/login', query: { redirect: route.fullPath } }"
+					variant="link"
+					size="sm"
+					class="mt-1"
+				>使用简历汪账号登录</UButton>
 				<UButton
 					v-if="userStore.canAddResume"
 					color="primary"
@@ -156,7 +168,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useUserStore } from '@/stores/user'
 import UploadResumeModal from '@/components/profile/UploadResumeModal.vue'
 import { getResumeListAPI, deleteResumeAPI } from '@/api/resume'
@@ -181,6 +193,7 @@ const userStore = useUserStore()
 const interviewStore = useInterviewStore()
 const { $api } = useNuxtApp()
 const config = useRuntimeConfig()
+const route = useRoute()
 
 const isUploadResumeModalVisible = ref(false)
 
@@ -188,10 +201,41 @@ const isUploadResumeModalVisible = ref(false)
 const previewModal = ref(false)
 const previewResume = ref(null)
 
-// 初始化时加载简历列表
-onMounted(async () => {
-	const res = await getResumeListAPI($api)
-	userStore.resumes = res || []
+const isLoading = ref(true)
+const loadError = ref(false)
+let loadVersion = 0
+let stopWatching
+
+// 新会话不展示旧账号简历，慢请求也不能覆盖刚登录的账号数据。
+const loadResumes = async () => {
+	const version = ++loadVersion
+	const token = userStore.token
+	userStore.resumes = []
+	loadError.value = false
+	isLoading.value = true
+	try {
+		if (!userStore.isLogin || !token) return
+		const res = await getResumeListAPI($api)
+		if (version !== loadVersion || userStore.token !== token) return
+		if (!Array.isArray(res)) throw new Error('简历列表格式错误')
+		userStore.resumes = res
+		if (interviewStore.resumeId && !res.some(resume => resume.resumeId === interviewStore.resumeId)) {
+			interviewStore.resumeId = null
+			emit('update:modelValue', null)
+		}
+	} catch {
+		if (version === loadVersion && userStore.token === token) loadError.value = true
+	} finally {
+		if (version === loadVersion) isLoading.value = false
+	}
+}
+
+onMounted(() => {
+	stopWatching = watch(() => [userStore.isLogin, userStore.token], loadResumes, { immediate: true })
+})
+onBeforeUnmount(() => {
+	loadVersion++
+	stopWatching?.()
 })
 
 // 格式化日期
@@ -290,8 +334,7 @@ const previewTitle = computed(() => {
 
 // 简历上传成功
 const handleResumeUploaded = async () => {
-	const res = await getResumeListAPI($api)
-	userStore.resumes = res || []
+	await loadResumes()
 	isUploadResumeModalVisible.value = false
 }
 

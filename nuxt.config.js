@@ -180,6 +180,8 @@ export default defineNuxtConfig({
 			appVersion: process.env.npm_package_version,
 			buildTime: new Date().toISOString(),
 			apiBase: process.env.VITE_API_BASE_URL || '/dev-api',
+			// 与简历汪使用相同的公众号身份；仍可配置 qrcode 使用旧服务号扫码。
+			loginMode: process.env.NUXT_PUBLIC_LOGIN_MODE || 'code',
 			resumePreviewUrl:
 				process.env.VITE_RESUME_PREVIEW_URL || 'https://lgdsunday.club/'
 		}

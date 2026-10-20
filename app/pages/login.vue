@@ -1,5 +1,5 @@
 <template>
-	<section class="h-screen relative overflow-hidden py-16 sm:py-20">
+	<section class="min-h-screen relative overflow-x-clip py-8 sm:py-16">
 		<!-- 以下为纯 UI 美化部分 -->
 		<div
 			class="pointer-events-none absolute inset-0 bg-gradient-to-br from-neutral-900 via-neutral-900 to-neutral-800"
@@ -24,7 +24,7 @@
 		</div>
 		<!-- 以上为纯 UI 美化部分 -->
 		<div class="relative">
-			<div class="container">
+			<div class="container px-4 sm:px-6">
 				<div class="mb-12 flex items-center justify-between text-white/80">
 					<NuxtLink
 						to="/"
@@ -37,17 +37,17 @@
 						class="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs md:flex"
 					>
 						<UIcon name="i-heroicons-shield-check" class="text-emerald-300" />
-						<span>微信官方授权 · 安全登录</span>
+						<span>微信登录 · 与简历汪共用账号</span>
 					</div>
 				</div>
 				<div
-					class="grid items-start gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
+					class="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
 				>
-					<div class="flex flex-col gap-8">
+					<div class="hidden min-w-0 flex-col gap-8 lg:flex">
 						<LoginPitch />
 						<LoginFlowCard />
 					</div>
-					<div class="relative">
+					<div class="relative min-w-0">
 						<div
 							class="absolute -top-6 -left-8 hidden h-24 w-24 rounded-full border border-white/10 lg:block"
 						></div>
@@ -83,15 +83,16 @@ useHead({
 useSeoMeta({
 	title: '登录面试汪 - AI 面试平台',
 	description:
-		'通过微信扫码或微信快速登录面试汪，继续你的 AI 模拟面试训练，获取针对岗位的实时反馈与结构化评估。'
+		'使用与简历汪相同的微信账号登录面试汪，同步已有简历，继续 AI 模拟面试训练。'
 })
 
 const toast = useToast()
+const isCodeMode = useRuntimeConfig().public.loginMode !== 'qrcode'
 
 const handleQrRefresh = () => {
 	toast.add({
-		title: '二维码已更新',
-		description: '请使用微信「扫一扫」再次尝试登录。',
+		title: isCodeMode ? '登录口令已更新' : '二维码已更新',
+		description: isCodeMode ? '请在公众号内发送新的口令。' : '请使用微信「扫一扫」再次尝试登录。',
 		color: 'primary'
 	})
 }

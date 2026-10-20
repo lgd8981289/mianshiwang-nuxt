@@ -8,13 +8,21 @@ export const generateWechatQRCodeAPI = ($api) => {
 	})
 }
 
+/** 生成公众号登录口令，与简历汪使用同一套微信身份。 */
+export const generateWechatLoginCodeAPI = ($api) => {
+	return $api('/wechat/login-code', {
+		method: 'POST',
+		body: {}
+	})
+}
+
 /**
  * 检查微信扫码状态
  * @param {string} qrCodeId 二维码ID
  * @returns {Promise}
  */
 export const checkWechatQRCodeStatusAPI = ($api, qrCodeId) => {
-	return $api(`/wechat/check-qr-status?id=${qrCodeId}`, {
+	return $api(`/wechat/check-qr-status?id=${encodeURIComponent(qrCodeId)}`, {
 		method: 'GET'
 	})
 }

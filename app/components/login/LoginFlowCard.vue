@@ -21,7 +21,7 @@
 				</div>
 			</div>
 			<p class="text-sm text-white/70 md:max-w-xs lg:max-w-sm">
-				一次扫码即可同步历史数据，无需繁琐配置。极简三步，即刻进入真实面试场景。
+				使用与简历汪相同的微信登录，同步已有简历与历史记录，再按三步开启面试训练。
 			</p>
 		</div>
 		<div class="mt-6 grid gap-4 sm:grid-cols-3">
